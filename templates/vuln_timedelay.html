@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Time-Based Blind{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Time-Based Blind Injection <span class="badge-vuln">Attack 4</span></h1>
+  <h2>Zero output — infer data purely from database response time</h2>
+</div>
+
+<div class="hint">
+  <h4>🎯 How time-based blind works</h4>
+  <p style="margin-bottom:.6rem; font-size:.85rem; color:#fef3c7">The app shows nothing — not even found/not found. But if we can make the DB run slow ONLY when a condition is TRUE, we can still extract data by measuring response time.</p>
+  <p style="margin-bottom:.4rem"><code>1</code> &nbsp;→ fast response (normal ID lookup)</p>
+  <p style="margin-bottom:.4rem"><code>1 AND (SELECT COUNT(*) FROM users WHERE username='admin' AND (WITH RECURSIVE r(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM r WHERE x&lt;2000000) SELECT MAX(x) FROM r)>0)</code><br>
+     <span style="font-size:.78rem; color:#d97706">→ slow response (heavy computation triggered) — confirms admin exists</span></p>
+  <p style="margin-top:.5rem; font-size:.75rem; color:var(--muted)">In MySQL/PostgreSQL real attacks use SLEEP(). SQLite uses heavy CTEs. Same concept.</p>
+</div>
+
+<div class="card">
+  <h3>Endpoint (returns nothing — only response time is observable)</h3>
+  <form method="POST">
+    <div class="form-group">
+      <label>User ID</label>
+      <input type="text" name="uid" placeholder="Try: 1  then try the heavy payload above" value="{{ request.form.get('uid','') }}" style="font-family:'Courier New'; font-size:.82rem">
+    </div>
+    <button type="submit">Submit</button>
+  </form>
+</div>
+
+{% if sql %}
+<div class="card">
+  <h3>SQL executed</h3>
+  <div class="sql-box">{{ sql }}</div>
+</div>
+{% endif %}
+
+{% if error %}
+<div class="result-fail">✗ {{ error }}</div>
+{% elif elapsed is not none %}
+<div class="card">
+  <h3>Response time (the only information the attacker gets)</h3>
+  <div style="display:flex; align-items:baseline; gap:.8rem; margin-bottom:.8rem">
+    <span class="timing">{{ elapsed }} ms</span>
+    {% if elapsed > 500 %}
+    <span style="color:var(--accent); font-size:.9rem">⚠ Slow — condition was TRUE — data inferred</span>
+    {% else %}
+    <span style="color:var(--green); font-size:.9rem">Fast — condition was FALSE or normal lookup</span>
+    {% endif %}
+  </div>
+  <div class="result-info" style="font-size:.85rem">
+    The app returned no data, no error, no indication. The attacker's only signal is <strong>{{ elapsed }} ms</strong>.<br>
+    Over thousands of requests they can extract every character of any value in the database.
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

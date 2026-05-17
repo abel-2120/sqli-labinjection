@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Secure Login{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Secure Login <span class="badge-safe">Defense 1 — Parameterized Query</span></h1>
+  <h2>Try every injection payload — none of them change the SQL structure</h2>
+</div>
+
+<div class="card" style="border-color:#166534">
+  <h3>Defense active</h3>
+  <div class="sql-label">Query template (never changes regardless of input):</div>
+  <div class="sql-box" style="color:#4ade80">SELECT * FROM users WHERE username=? AND password=?</div>
+  <p style="font-size:.82rem; color:var(--muted); margin-top:.8rem">The <code>?</code> placeholders are sent separately from the query. The database driver handles escaping. No matter what you type, it cannot become SQL.</p>
+</div>
+
+<div class="hint" style="background:#052e16; border-color:#166534">
+  <h4 style="color:var(--green)">✓ Try these — they all fail</h4>
+  <p style="margin-bottom:.3rem"><code>admin'--</code> &nbsp;→ treated as literal string, no match found</p>
+  <p style="margin-bottom:.3rem"><code>' OR '1'='1'--</code> &nbsp;→ treated as literal string, no match</p>
+  <p style="font-size:.75rem; color:#4ade80; margin-top:.5rem">The SQL the DB sees: SELECT * FROM users WHERE username=<strong>'admin''--'</strong> AND password=<strong>'x'</strong> (quotes escaped, structure intact)</p>
+</div>
+
+<div class="card">
+  <form method="POST">
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" name="username" placeholder="Try: admin'--  or  ' OR '1'='1'--" value="{{ request.form.get('username','') }}">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Password">
+    </div>
+    <button type="submit" class="btn-safe">Login (secure)</button>
+  </form>
+</div>
+
+{% if blocked %}
+<div class="result-blocked">🛡 {{ blocked }}</div>
+{% elif result %}
+<div class="result-success">✓ Logged in as <strong>{{ result.username }}</strong> (role: {{ result.role }}) — with correct credentials only</div>
+{% elif error and request.method == 'POST' %}
+<div class="result-fail">✗ {{ error }}</div>
+{% endif %}
+
+{% endblock %}

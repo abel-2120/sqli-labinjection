@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>SQL Injection Lab</h1>
+  <h2>Attack every vulnerable endpoint — then watch all attacks fail on the secure version</h2>
+</div>
+
+<div class="grid" style="margin-bottom:1.5rem">
+  <div style="grid-column:1/-1; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1.2rem; display:flex; gap:2rem; align-items:center;">
+    <div>
+      <div style="font-size:.75rem; color:var(--muted); text-transform:uppercase; margin-bottom:.3rem;">Credentials</div>
+      <div style="font-family:'Courier New'; font-size:.9rem;">admin / Sup3rS3cr3t! &nbsp;|&nbsp; alice / alice1234 &nbsp;|&nbsp; bob / bobpass99</div>
+    </div>
+    <div style="border-left:1px solid var(--border); padding-left:2rem;">
+      <div style="font-size:.75rem; color:var(--muted); text-transform:uppercase; margin-bottom:.3rem;">4 Attack types</div>
+      <div style="font-size:.85rem;">Login Bypass · UNION Extract · Blind Boolean · Time-Based Blind</div>
+    </div>
+  </div>
+</div>
+
+<div style="font-size:.85rem; color:var(--muted); margin-bottom:.8rem; text-transform:uppercase; letter-spacing:.05em;">Vulnerable routes</div>
+<div class="grid" style="margin-bottom:1.5rem">
+  <a href="/vulnerable/login" class="grid-card danger">
+    <div class="icon">🔓</div>
+    <h3>Login bypass <span class="badge-vuln">Attack 1</span></h3>
+    <p>Classic <code style="color:#fca5a5">admin'--</code> comment injection. Bypass password check entirely.</p>
+  </a>
+  <a href="/vulnerable/search" class="grid-card danger">
+    <div class="icon">🗃️</div>
+    <h3>UNION extraction <span class="badge-vuln">Attack 2</span></h3>
+    <p>Dump the entire <code style="color:#fca5a5">secret_data</code> table through a product search box.</p>
+  </a>
+  <a href="/vulnerable/lookup" class="grid-card danger">
+    <div class="icon">🔍</div>
+    <h3>Blind boolean <span class="badge-vuln">Attack 3</span></h3>
+    <p>App shows only yes/no — still extract the admin password character by character.</p>
+  </a>
+  <a href="/vulnerable/timedelay" class="grid-card danger">
+    <div class="icon">⏱️</div>
+    <h3>Time-based blind <span class="badge-vuln">Attack 4</span></h3>
+    <p>No output at all — infer data from how long the database takes to respond.</p>
+  </a>
+</div>
+
+<div style="font-size:.85rem; color:var(--green); margin-bottom:.8rem; text-transform:uppercase; letter-spacing:.05em;">Secure routes — try every payload, all blocked</div>
+<div class="grid">
+  <a href="/secure/login" class="grid-card safe">
+    <div class="icon">🔒</div>
+    <h3>Secure login <span class="badge-safe">Defense 1</span></h3>
+    <p>Parameterized queries. User input never touches SQL structure.</p>
+  </a>
+  <a href="/secure/search" class="grid-card safe">
+    <div class="icon">🛡️</div>
+    <h3>Secure search <span class="badge-safe">Defense 2</span></h3>
+    <p>Input validation regex + parameterized query. Two layers.</p>
+  </a>
+  <a href="/secure/lookup" class="grid-card safe">
+    <div class="icon">✅</div>
+    <h3>Secure lookup <span class="badge-safe">Defense 3</span></h3>
+    <p>Strict type enforcement. Anything that isn't an integer is rejected.</p>
+  </a>
+  <a href="/secure/timedelay" class="grid-card safe">
+    <div class="icon">⚡</div>
+    <h3>Secure time-delay <span class="badge-safe">Defense 4</span></h3>
+    <p>Same type enforcement kills time-based attacks at input validation.</p>
+  </a>
+</div>
+
+{% endblock %}

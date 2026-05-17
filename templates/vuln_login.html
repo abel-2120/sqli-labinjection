@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Vulnerable Login{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Vulnerable Login <span class="badge-vuln">Attack 1 — Login Bypass</span></h1>
+  <h2>String concatenation builds the SQL — user input controls the query</h2>
+</div>
+
+<div class="hint">
+  <h4>🎯 Attack payloads to try</h4>
+  <p style="margin-bottom:.5rem; font-size:.85rem; color:#fef3c7">Username field:</p>
+  <p style="margin-bottom:.4rem"><code>admin'--</code> &nbsp;→ comments out password check, logs in as admin</p>
+  <p style="margin-bottom:.4rem"><code>' OR '1'='1'--</code> &nbsp;→ makes WHERE always TRUE, returns first user</p>
+  <p style="margin-bottom:.4rem"><code>' OR role='admin'--</code> &nbsp;→ filter by role without knowing username</p>
+  <p style="margin-top:.7rem; font-size:.75rem; color:var(--muted)">Password can be anything when injecting via username.</p>
+</div>
+
+<div class="card">
+  <h3>Login form</h3>
+  <form method="POST">
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" name="username" placeholder="Try: admin'--" value="{{ request.form.get('username','') }}">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Anything works with the right injection">
+    </div>
+    <button type="submit">Login</button>
+  </form>
+</div>
+
+{% if sql %}
+<div class="card">
+  <h3>What the database actually executed</h3>
+  <div class="sql-label">SQL query sent:</div>
+  <div class="sql-box">{{ sql }}</div>
+</div>
+{% endif %}
+
+{% if result %}
+<div class="result-success">
+  <strong>✓ LOGGED IN</strong> — id={{ result.id }} &nbsp;|&nbsp; username={{ result.username }} &nbsp;|&nbsp; role={{ result.role }}
+  <br><small style="color:#86efac; margin-top:.4rem; display:block">The attacker is now authenticated as {{ result.role }} with no valid password.</small>
+</div>
+{% elif error and sql %}
+<div class="result-fail">✗ {{ error }}</div>
+{% endif %}
+
+{% endblock %}

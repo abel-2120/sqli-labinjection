@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Secure Time-Delay{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Secure Time-Based <span class="badge-safe">Defense 4 — Type Enforcement</span></h1>
+  <h2>Same fix kills time-based attacks — the heavy payload is not an integer</h2>
+</div>
+
+<div class="card" style="border-color:#166534">
+  <h3>Why the same defense works for time-based attacks</h3>
+  <p style="font-size:.85rem; color:var(--muted); line-height:1.6">Time-based injection requires injecting SQL expressions like <code>WITH RECURSIVE...</code> or <code>SLEEP()</code>. These are not integers. The type check rejects them before the DB is touched — so the heavy computation never runs, timing stays flat.</p>
+</div>
+
+<div class="card">
+  <form method="POST">
+    <div class="form-group">
+      <label>User ID</label>
+      <input type="text" name="uid" placeholder="Try the heavy CTE payload from the vulnerable page" value="{{ request.form.get('uid','') }}" style="font-family:'Courier New'; font-size:.82rem">
+    </div>
+    <button type="submit" class="btn-safe">Submit (secure)</button>
+  </form>
+</div>
+
+{% if blocked %}
+<div class="result-blocked">🛡 BLOCKED — {{ blocked }}</div>
+{% elif elapsed is not none %}
+<div class="card">
+  <h3>Response time</h3>
+  <div style="display:flex; align-items:baseline; gap:.8rem; margin-bottom:.8rem">
+    <span class="timing" style="color:var(--green)">{{ elapsed }} ms</span>
+    <span style="color:var(--green); font-size:.9rem">Fast — clean parameterized lookup only</span>
+  </div>
+  <div class="result-success" style="font-size:.85rem">
+    No heavy computation was triggered. The injected expression was blocked as a non-integer input before reaching the database.
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

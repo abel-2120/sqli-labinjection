@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Secure Lookup{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Secure Lookup <span class="badge-safe">Defense 3 — Type Enforcement</span></h1>
+  <h2>If it isn't a plain integer, it never reaches the database</h2>
+</div>
+
+<div class="card" style="border-color:#166534">
+  <h3>Defense: strict type check</h3>
+  <div class="sql-box" style="color:#4ade80">if not uid.strip().isdigit():
+    return BLOCKED   # rejected before DB is touched
+
+cur.execute("SELECT id FROM users WHERE id=?", (int(uid),))</div>
+  <p style="font-size:.82rem; color:var(--muted); margin-top:.8rem">The entire blind injection payload <code>1 AND SUBSTR(...)</code> is not an integer — blocked in one line.</p>
+</div>
+
+<div class="card">
+  <form method="POST">
+    <div class="form-group">
+      <label>User ID</label>
+      <input type="text" name="uid" placeholder="Try: 1 AND SUBSTR((SELECT password FROM users WHERE username='admin'),1,1)='S'" value="{{ request.form.get('uid','') }}" style="font-family:'Courier New'; font-size:.82rem">
+    </div>
+    <button type="submit" class="btn-safe">Lookup (secure)</button>
+  </form>
+</div>
+
+{% if blocked %}
+<div class="result-blocked">🛡 BLOCKED — {{ blocked }}</div>
+{% elif found is not none %}
+  {% if found %}
+  <div class="result-success">✓ User found — with clean integer ID only</div>
+  {% else %}
+  <div class="result-fail">✗ No user with that ID</div>
+  {% endif %}
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Secure Search{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Secure Search <span class="badge-safe">Defense 2 — Validation + Parameterized</span></h1>
+  <h2>Two layers: reject bad input first, parameterize second</h2>
+</div>
+
+<div class="card" style="border-color:#166534">
+  <h3>Two defenses stacked</h3>
+  <p style="font-size:.85rem; color:var(--muted); margin-bottom:.8rem">Layer 1 — Input validation regex: <code style="color:#4ade80">^[a-zA-Z0-9 ]*$</code> — rejects quotes, dashes, anything non-alphanumeric</p>
+  <p style="font-size:.85rem; color:var(--muted)">Layer 2 — Parameterized query: <code style="color:#4ade80">SELECT name, price FROM products WHERE name LIKE ?</code></p>
+</div>
+
+<div class="card">
+  <form method="POST">
+    <div class="form-group">
+      <label>Search keyword</label>
+      <input type="text" name="keyword" placeholder="Try: x' UNION SELECT label, value FROM secret_data--" value="{{ request.form.get('keyword','') }}" style="font-family:'Courier New'; font-size:.85rem">
+    </div>
+    <button type="submit" class="btn-safe">Search (secure)</button>
+  </form>
+</div>
+
+{% if blocked %}
+<div class="result-blocked">🛡 BLOCKED — {{ blocked }}</div>
+{% elif rows %}
+<div class="card">
+  <table>
+    <tr><th>Product</th><th>Price</th></tr>
+    {% for row in rows %}
+    <tr><td>{{ row.name }}</td><td>${{ row.price }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% elif request.method == 'POST' and not blocked %}
+<div class="result-info">No products found matching that keyword.</div>
+{% endif %}
+
+{% endblock %}
